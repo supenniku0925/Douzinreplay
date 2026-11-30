@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>いいね引き出し</title>
+  <link rel="icon" href="icons/48.png">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo"><img src="icons/48.png" alt="">いいね引き出し</div>
+    <nav class="tabs"><button data-tab="likes">いいね</button><button data-tab="works">作品</button></nav>
+    <input id="q" type="search" placeholder="タイトル・チャンネル・メモで検索（/ キー）" autocomplete="off">
+    <select id="sort" title="並び順">
+      <option value="new">いいねが新しい順</option>
+      <option value="old">いいねが古い順</option>
+      <option value="title">タイトル順</option>
+      <option value="channel">チャンネル順</option>
+      <option value="random">シャッフル</option>
+    </select>
+    <select id="status" title="視聴状態">
+      <option value="all">視聴：すべて</option>
+      <option value="unwatched">未視聴だけ</option>
+      <option value="watched">視聴済みだけ</option>
+    </select>
+    <select id="type" title="種類">
+      <option value="all">種類：すべて</option>
+      <option value="video">動画</option>
+      <option value="short">ショート</option>
+      <option value="post">投稿</option>
+    </select>
+    <div class="spacer"></div>
+    <button id="btnImport" class="primary" title="YouTubeの「高く評価した動画」を開いて全部取り込みます">いいね一覧から取り込む</button>
+    <div class="menu">
+      <button id="btnMenu" title="その他">⋯</button>
+      <div id="menuPop" class="pop" hidden>
+        <button data-m="importPosts">いいねした投稿を取り込む（マイアクティビティ）</button>
+        <hr>
+        <button data-m="export">JSONに書き出し（バックアップ）</button>
+        <button data-m="import">JSONから読み込み</button>
+        <hr>
+        <button data-m="clearWatched">視聴済みを全部削除</button>
+        <button data-m="clear" class="danger">全部削除</button>
+      </div>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </header>
+
+  <div class="wrap">
+    <aside class="side">
+      <div class="sec">
+        <div class="sech">フォルダ <button id="btnNewFolder" title="フォルダを作る">＋</button></div>
+        <ul id="folders" class="list"></ul>
+      </div>
+      <div class="sec grow">
+        <div class="sech">チャンネル</div>
+        <input id="chq" type="search" placeholder="チャンネルを絞り込み" autocomplete="off">
+        <ul id="channels" class="list"></ul>
+      </div>
+    </aside>
+
+    <main>
+      <div class="bar" id="worksBar" hidden>
+        <span class="seg" id="wkind"><button data-k="all">すべて</button><button data-k="work">作品</button><button data-k="image">画像</button></span>
+        <span id="wcount"></span>
+        <span id="jobInfo"></span>
+        <div class="spacer"></div>
+        <button id="btnCollect" class="primary" title="いいねした投稿から作品のリンクをたどって、販売ページのタイトルを集めます">作品名を集める</button>
+        <button id="btnRetry" title="作品名が取れなかった投稿をもう一度調べます">取れなかった分を再試行</button>
+        <button id="btnStop" hidden>止める</button>
+      </div>
+      <div class="bar" id="likesBar">
+        <span id="count"></span>
+        <span id="chip"></span>
+        <div class="spacer"></div>
+        <button id="btnPlayView" title="今表示されている順に、先頭50件をYouTubeの再生キューにします">▶ 表示中をまとめて再生</button>
+        <button id="btnSelView">表示中を全選択</button>
+      </div>
+      <div id="grid"></div>
+      <details id="failed" hidden><summary></summary><ul id="failedList"></ul></details>
+      <div id="more"></div>
+      <div id="empty" hidden></div>
+    </main>
+  </div>
+
+  <div id="selbar" hidden>
+    <span id="seln"></span>
+    <button data-s="play">▶ まとめて再生</button>
+    <button data-s="folder">📁 フォルダへ</button>
+    <button data-s="watched">✓ 視聴済みに</button>
+    <button data-s="unwatched">↺ 未視聴に</button>
+    <button data-s="del" class="danger">🗑 削除</button>
+    <button data-s="clear">選択解除</button>
+  </div>
+
+  <div id="lightbox" hidden>
+    <div class="lb-top"><span id="lbCount"></span><span id="lbTitle"></span><div class="spacer"></div><a id="lbPost" target="_blank" rel="noopener">投稿を開く ↗</a><button id="lbClose" title="閉じる（Esc）">✕</button></div>
+    <button class="lb-nav" id="lbPrev" title="前へ（←）">‹</button>
+    <img id="lbImg" alt="">
+    <button class="lb-nav" id="lbNext" title="次へ（→）">›</button>
+  </div>
+
+  <div id="fpop" class="pop" hidden></div>
+  <div id="toast"></div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
