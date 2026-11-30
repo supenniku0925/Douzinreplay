@@ -318,7 +318,10 @@ new IntersectionObserver((es) => {
 
 // ---------- シート ----------
 function sheet(html) { $('#sheetBox').innerHTML = html; $('#sheet').classList.remove('hide'); }
-function closeSheet() { $('#sheet').classList.add('hide'); }
+function closeSheet() { $('#sheet').classList.add('hide'); if (document.activeElement) document.activeElement.blur(); }
+// 別のアプリやページに移ったら、下から出るメニューは閉じておく
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeSheet(); });
+window.addEventListener('pageshow', () => closeSheet());
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
 
 function searchSheet(w) {
@@ -329,7 +332,9 @@ function searchSheet(w) {
     const b = e.target.closest('[data-s]');
     if (!b) return;
     const q = $('#sq').value.trim();
-    if (q) open(SEARCH_SITES[+b.dataset.s][1](q));
+    if (!q) return;
+    closeSheet(); // 検索先から戻ってきた時にメニューが開いたままにならないように
+    open(SEARCH_SITES[+b.dataset.s][1](q));
   };
 }
 
