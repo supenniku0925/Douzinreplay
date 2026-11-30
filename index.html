@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="いいね引き出し">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>いいね引き出し</title>
+<style>
+:root { --bg:#0f0f0f; --bg2:#1b1b1b; --bg3:#2a2a2a; --line:#303030; --fg:#f1f1f1; --sub:#a8a8a8; --red:#ff0033; --accent:#3ea6ff; --st: env(safe-area-inset-top); --sb: env(safe-area-inset-bottom); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--bg3); border: none; border-radius: 16px; padding: 6px 12px; }
+button:active { opacity: .7; }
+.hide { display: none !important; }
+
+header { position: sticky; top: 0; z-index: 10; background: rgba(15,15,15,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: calc(var(--st) + 8px) 12px 8px; border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row + .row { margin-top: 8px; }
+.logo { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+.logo img { width: 24px; height: 24px; border-radius: 6px; }
+.sp { flex: 1; }
+.tabs { display: flex; background: var(--bg2); border-radius: 18px; padding: 3px; }
+.tabs button { background: none; padding: 5px 16px; border-radius: 15px; }
+.tabs button.on { background: var(--fg); color: #0f0f0f; font-weight: 700; }
+#q { flex: 1; min-width: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 8px 14px; outline: none; -webkit-appearance: none; }
+#q:focus { border-color: var(--accent); }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; background: var(--bg2); border-radius: 14px; padding: 4px 12px; font-size: 13px; white-space: nowrap; }
+.chip.on { background: var(--fg); color: #0f0f0f; font-weight: 700; }
+select.chip { -webkit-appearance: none; appearance: none; border: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 8px) 55%; background-size: 4px 4px; background-repeat: no-repeat; }
+#count { color: var(--sub); font-size: 13px; padding: 10px 14px 0; }
+
+main { padding: 6px 10px calc(var(--sb) + 40px); }
+/* いいね：リスト */
+.item { display: flex; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.item .th { position: relative; width: 132px; flex-shrink: 0; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: var(--bg2); }
+.item.short .th, .item.post .th { width: 92px; aspect-ratio: 1/1; }
+.th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.th .ph { padding: 6px; font-size: 11px; color: var(--sub); overflow: hidden; height: 100%; }
+.badge { position: absolute; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.8); }
+.b-dur { right: 4px; bottom: 4px; }
+.b-type { left: 4px; bottom: 4px; background: var(--red); }
+.b-type.post { background: #6b4cff; }
+.b-img { right: 4px; top: 4px; }
+.item.watched .th img, .card.checked .th img { opacity: .4; }
+.info { flex: 1; min-width: 0; }
+.ttl { font-weight: 600; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { color: var(--sub); font-size: 12px; margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fc { background: var(--bg3); color: var(--fg); padding: 0 7px; border-radius: 9px; }
+.wk { background: #2b2440; color: #d9ccff; padding: 1px 8px; border-radius: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memo { font-size: 12px; color: #ddd; background: var(--bg2); border-radius: 6px; padding: 3px 7px; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+.mini { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.mini button { font-size: 12px; padding: 3px 10px; }
+/* 作品：2列グリッド */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px 10px; padding-top: 4px; }
+.card .th { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: var(--bg2); }
+.card .th .ph { font-size: 13px; color: var(--fg); padding: 28px 8px 8px; font-weight: 600; }
+.card .ttl { margin-top: 6px; }
+.b-shop { left: 4px; top: 4px; }
+.b-shop.img { background: #0b7a5a; }
+.b-prov { right: 4px; top: 4px; background: #b26a00; }
+.b-chk { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3px 8px; font-size: 11px; }
+.note { font-size: 11px; color: #f0b35a; }
+#more { height: 1px; }
+.empty { text-align: center; color: var(--sub); padding: 60px 20px; }
+.empty h2 { color: var(--fg); font-size: 18px; }
+.big { display: inline-block; background: var(--fg); color: #0f0f0f; font-weight: 700; padding: 12px 22px; border-radius: 22px; margin-top: 10px; }
+
+/* シート（下から出るメニュー） */
+#sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+#sheet .box { width: 100%; background: #212121; border-radius: 16px 16px 0 0; padding: 14px 14px calc(var(--sb) + 14px); max-height: 80vh; overflow: auto; }
+#sheet h3 { margin: 0 0 8px; font-size: 15px; }
+#sheet .opt { display: block; width: 100%; text-align: left; background: var(--bg3); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
+#sheet input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; }
+#sheet .sub { color: var(--sub); font-size: 12px; margin-top: 10px; }
+
+/* 画像ビューアー */
+#lb { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+#lbImg { max-width: 100vw; max-height: 100vh; object-fit: contain; user-select: none; -webkit-user-select: none; }
+#lb .top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(var(--st) + 8px) 12px 10px; background: linear-gradient(rgba(0,0,0,.7), transparent); }
+#lb .top a { color: var(--accent); text-decoration: none; font-size: 14px; }
+#lbCount { font-weight: 700; }
+#lbClose { font-size: 18px; padding: 4px 12px; }
+.dots { position: absolute; bottom: calc(var(--sb) + 14px); display: flex; gap: 6px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #666; }
+.dots i.on { background: #fff; }
+
+#toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 20px); transform: translateX(-50%); background: #f1f1f1; color: #0f0f0f; border-radius: 12px; padding: 10px 16px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 70; font-size: 14px; max-width: 90vw; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="logo"><img src="icon-180.png" alt="">いいね引き出し</div>
+    <div class="sp"></div>
+    <div class="tabs"><button data-tab="likes">いいね</button><button data-tab="works">作品</button></div>
+    <button id="btnMenu" aria-label="メニュー">⋯</button>
+  </div>
+  <div class="row"><input id="q" type="search" placeholder="検索" autocomplete="off" enterkeyhint="search"></div>
+  <div class="row chips" id="chips"></div>
+</header>
+<div id="count"></div>
+<main id="main"></main>
+<div id="more"></div>
+
+<div id="sheet" class="hide"><div class="box" id="sheetBox"></div></div>
+<div id="lb" class="hide">
+  <div class="top"><span id="lbCount"></span><div class="sp"></div><a id="lbPost" target="_blank" rel="noopener">投稿を開く</a><button id="lbClose" aria-label="閉じる">✕</button></div>
+  <img id="lbImg" alt="">
+  <div class="dots" id="dots"></div>
+</div>
+<div id="toast"></div>
+<input id="file" type="file" accept=".json,application/json" class="hide">
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- 保存（iPhoneの中だけ。IndexedDB） ----------
+const DB = {
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('iine-viewer', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k) {
+    const db = await this.open();
+    return new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); });
+  },
+  async set(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  }
+};
+
+let data = null; // { videos:[], works:[], folders:[], exportedAt }
+let byId = {}, byKey = {}, fname = {};
+const S = Object.assign({ tab: 'likes', type: 'all', status: 'all', folder: 'all', sort: 'new', wkind: 'all', q: '' }, (() => { try { return JSON.parse(localStorage.getItem('iine-ui') || '{}'); } catch (e) { return {}; } })(), { q: '' });
+const saveUI = () => { try { const { q, ...rest } = S; localStorage.setItem('iine-ui', JSON.stringify(rest)); } catch (e) {} };
+let limit = 60;
+let view = [];
+
+function index() {
+  byId = {}; byKey = {}; fname = {};
+  for (const v of data.videos) byId[v.id] = v;
+  for (const w of data.works) byKey[w.key] = w;
+  for (const f of data.folders) fname[f.id] = f.name;
+}
+
+function normalize(d) {
+  if (!d || (d.app && d.app !== 'yt-iine-drawer')) throw new Error('いいね引き出しのJSONではありません');
+  const arr = (x) => (Array.isArray(x) ? x : Object.values(x || {}));
+  return { videos: arr(d.videos).filter((v) => v && v.id), works: arr(d.works).filter((w) => w && w.key), folders: arr(d.folders), exportedAt: d.exportedAt || '' };
+}
+
+// ---------- 小物 ----------
+let tt;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2500); }
+function fmtDate(t) { const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+function hash(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+const open = (u) => { if (u) window.open(u, '_blank', 'noopener'); };
+
+function searchName(t) {
+  let s = String(t || '');
+  s = s.replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|〔[^〕]*〕|〈[^〉]*〉|≪[^≫]*≫|＜[^＞]*＞/g, ' ');
+  s = s.replace(/(--+|－+|−−+|―+|─+|~+|〜+|～+)[^\n]*?(--+|－+|−−+|―+|─+|~+|〜+|～+)/g, ' ');
+  s = s.replace(/[（(]\s*(単話|単行本|分冊版|フルカラー|カラー版?|完全版|DL版|デジタル版|電子版|特装版|通常版|新装版)\s*[)）]/g, ' ');
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}️︎‍‼⁉]/gu, ' ');
+  s = s.replace(/[\s　]+/g, ' ').trim();
+  return s || String(t || '').trim();
+}
+const SEARCH_SITES = [
+  ['momon-ga', (q) => 'https://momon-ga.com/?s=' + encodeURIComponent(q)],
+  ['hitomi.la', (q) => 'https://hitomi.la/search.html?language%3Ajapanese%20' + encodeURIComponent(q)],
+  ['とらのあな（電子書籍・成年）', (q) => 'https://ec.toranoana.jp/tora_rd/digi/app/catalog/list?searchWord=' + encodeURIComponent(q)]
+];
+
+function workImages(w) {
+  if (w.kind === 'image') return w.images || [];
+  const out = [];
+  for (const pid of w.posts || []) for (const u of (byId[pid] && byId[pid].images) || []) if (!out.includes(u)) out.push(u);
+  return out;
+}
+
+// ---------- 絞り込みの部品 ----------
+function chipsHTML() {
+  if (S.tab === 'works') {
+    const seg = [['all', 'すべて'], ['work', '作品'], ['image', '画像']].map(([k, l]) => `<button class="chip ${S.wkind === k ? 'on' : ''}" data-wkind="${k}">${l}</button>`).join('');
+    return seg + `
+      <select class="chip" id="selStatus"><option value="all">チェック：すべて</option><option value="unwatched">未チェック</option><option value="watched">チェック済み</option></select>
+      <select class="chip" id="selSort"><option value="new">新しい順</option><option value="old">古い順</option><option value="title">名前順</option><option value="random">シャッフル</option></select>`;
+  }
+  const types = [['all', 'すべて'], ['video', '動画'], ['short', 'ショート'], ['post', '投稿']].map(([k, l]) => `<button class="chip ${S.type === k ? 'on' : ''}" data-type="${k}">${l}</button>`).join('');
+  const folders = data && data.folders.length
+    ? `<select class="chip" id="selFolder"><option value="all">フォルダ：すべて</option><option value="none">未分類</option>${data.folders.map((f) => `<option value="${esc(f.id)}">📁 ${esc(f.name)}</option>`).join('')}</select>` : '';
+  return types + `
+    <select class="chip" id="selStatus"><option value="all">視聴：すべて</option><option value="unwatched">未視聴</option><option value="watched">視聴済み</option></select>
+    ${folders}
+    <select class="chip" id="selSort"><option value="new">新しい順</option><option value="old">古い順</option><option value="title">タイトル順</option><option value="channel">チャンネル順</option><option value="random">シャッフル</option></select>`;
+}
+
+function renderChips() {
+  $('#chips').innerHTML = chipsHTML();
+  const st = $('#selStatus'); if (st) st.value = S.status;
+  const so = $('#selSort'); if (so) so.value = S.sort === 'channel' && S.tab === 'works' ? 'new' : S.sort;
+  const fo = $('#selFolder'); if (fo) fo.value = S.folder;
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
+  $('#q').placeholder = S.tab === 'works' ? '作品名・メモで検索' : 'タイトル・チャンネル・メモで検索';
+}
+
+// ---------- 一覧 ----------
+function compute() {
+  const terms = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (s) => terms.every((t) => s.toLowerCase().includes(t));
+  let arr;
+  if (S.tab === 'works') {
+    arr = data.works.slice();
+    if (S.wkind === 'work') arr = arr.filter((w) => w.kind !== 'image');
+    else if (S.wkind === 'image') arr = arr.filter((w) => w.kind === 'image');
+    if (S.status === 'watched') arr = arr.filter((w) => w.checked);
+    else if (S.status === 'unwatched') arr = arr.filter((w) => !w.checked);
+    if (terms.length) arr = arr.filter((w) => hit(`${w.title} ${w.rawTitle || ''} ${w.shop || ''} ${w.memo || ''}`));
+    const by = { new: (a, b) => b.addedAt - a.addedAt, old: (a, b) => a.addedAt - b.addedAt, title: (a, b) => (a.title || '').localeCompare(b.title || '', 'ja'), random: (a, b) => hash(a.key + seed) - hash(b.key + seed) };
+    arr.sort(by[S.sort] || by.new);
+  } else {
+    arr = data.videos.slice();
+    if (S.type !== 'all') arr = arr.filter((v) => (v.type || 'video') === S.type);
+    if (S.status === 'watched') arr = arr.filter((v) => v.watched);
+    else if (S.status === 'unwatched') arr = arr.filter((v) => !v.watched);
+    if (S.folder === 'none') arr = arr.filter((v) => !(v.folders || []).length);
+    else if (S.folder !== 'all') arr = arr.filter((v) => (v.folders || []).includes(S.folder));
+    if (terms.length) arr = arr.filter((v) => hit(`${v.title} ${v.channel || ''} ${v.memo || ''} ${v.text || ''}`));
+    const by = { new: (a, b) => b.likedAt - a.likedAt, old: (a, b) => a.likedAt - b.likedAt, title: (a, b) => (a.title || '').localeCompare(b.title || '', 'ja'), channel: (a, b) => (a.channel || '').localeCompare(b.channel || '', 'ja') || b.likedAt - a.likedAt, random: (a, b) => hash(a.id + seed) - hash(b.id + seed) };
+    arr.sort(by[S.sort] || by.new);
+  }
+  return arr;
+}
+let seed = String(Date.now());
+
+function likeItem(v) {
+  const thumb = v.thumb || (v.vid ? `https://i.ytimg.com/vi/${v.vid}/mqdefault.jpg` : '') || ((v.images || [])[0] || '');
+  const type = v.type || 'video';
+  const tb = type === 'short' ? '<span class="badge b-type">ショート</span>' : type === 'post' ? '<span class="badge b-type post">投稿</span>' : '';
+  const chips = (v.folders || []).filter((id) => fname[id]).map((id) => `<span class="fc">${esc(fname[id])}</span>`).join('');
+  const w = v.work && v.work.key && byKey[v.work.key];
+  const imgs = v.images || [];
+  return `<div class="item ${type}${v.watched ? ' watched' : ''}" data-id="${esc(v.id)}">
+    <div class="th" data-a="open">${thumb ? `<img loading="lazy" src="${esc(thumb)}" alt="">` : `<div class="ph">${esc((v.text || v.title).slice(0, 80))}</div>`}${v.duration ? `<span class="badge b-dur">${esc(v.duration)}</span>` : ''}${tb}${imgs.length ? `<span class="badge b-img">🖼${imgs.length}</span>` : ''}</div>
+    <div class="info">
+      <div class="ttl" data-a="open">${esc(v.title)}</div>
+      <div class="meta">${v.channel ? `<span>${esc(v.channel)}</span>` : ''}<span>${v.approx ? '一括取込' : fmtDate(v.likedAt)}</span>${v.watched ? '<span>✓視聴済み</span>' : ''}${chips}</div>
+      ${w && w.kind !== 'image' ? `<div class="meta"><span class="wk" data-a="work">🎬 ${esc(w.title)}</span></div>` : ''}
+      ${v.memo ? `<div class="memo">📝 ${esc(v.memo)}</div>` : ''}
+      ${imgs.length ? `<div class="mini"><button data-a="imgs">🖼 画像を見る</button></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function workCard(w) {
+  const imgs = workImages(w);
+  const isImg = w.kind === 'image';
+  const thumb = w.thumb || imgs[0] || '';
+  return `<div class="card${w.checked ? ' checked' : ''}" data-key="${esc(w.key)}">
+    <div class="th" data-a="open">${thumb ? `<img loading="lazy" src="${esc(thumb)}" alt="">` : `<div class="ph">${esc(w.title)}</div>`}
+      ${w.shop ? `<span class="badge b-shop${isImg ? ' img' : ''}">${esc(w.shop)}</span>` : ''}
+      ${w.provisional && !isImg ? '<span class="badge b-prov">仮</span>' : ''}
+      ${imgs.length ? `<span class="badge b-dur">🖼${imgs.length}</span>` : ''}
+      ${w.checked ? '<span class="badge b-chk">チェック済み</span>' : ''}
+    </div>
+    <div class="ttl" data-a="open">${esc(w.title)}</div>
+    ${w.note ? `<div class="note">⚠ ${esc(w.note)}</div>` : ''}
+    ${w.memo ? `<div class="memo">📝 ${esc(w.memo)}</div>` : ''}
+    <div class="mini">${!isImg ? '<button data-a="search">🔎 探す</button>' : ''}${imgs.length && !isImg ? '<button data-a="imgs">🖼</button>' : ''}<button data-a="src">元の投稿</button></div>
+  </div>`;
+}
+
+function render(keepLimit) {
+  renderChips();
+  if (!keepLimit) limit = 60;
+  const main = $('#main');
+  if (!data) {
+    $('#count').textContent = '';
+    main.innerHTML = `<div class="empty"><h2>まだデータがありません</h2>
+      <p>PCの拡張機能「いいね引き出し」の「⋯」→「JSONに書き出し」で作ったファイルを、AirDrop・iCloud Drive・Discordなどで iPhone に送ってから読み込んでください。</p>
+      <button class="big" data-a="load">JSONを読み込む</button>
+      <p style="font-size:12px">データはこのiPhoneの中にだけ保存されます。どこにも送信しません。</p></div>`;
+    return;
+  }
+  view = compute();
+  const total = S.tab === 'works' ? data.works.length : data.videos.length;
+  $('#count').textContent = `${view.length}件` + (view.length !== total ? ` ／ 全${total}件` : '');
+  if (!view.length) {
+    main.innerHTML = `<div class="empty">${total ? '条件に合うものがありません' : (S.tab === 'works' ? '作品の引き出しは空です（PCで「作品名を集める」をしてから書き出してね）' : '空っぽです')}</div>`;
+    return;
+  }
+  const part = view.slice(0, limit);
+  main.innerHTML = S.tab === 'works' ? `<div class="grid">${part.map(workCard).join('')}</div>` : part.map(likeItem).join('');
+}
+
+new IntersectionObserver((es) => {
+  if (es.some((e) => e.isIntersecting) && data && view.length > limit) { limit += 60; render(true); }
+}, { rootMargin: '800px' }).observe($('#more'));
+
+// ---------- シート ----------
+function sheet(html) { $('#sheetBox').innerHTML = html; $('#sheet').classList.remove('hide'); }
+function closeSheet() { $('#sheet').classList.add('hide'); }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+
+function searchSheet(w) {
+  sheet(`<h3>作品名で探す</h3><input id="sq" type="text" value="${esc(searchName(w.title))}" enterkeyhint="search">
+    ${SEARCH_SITES.map(([l], i) => `<button class="opt" data-s="${i}">🔎 ${esc(l)}</button>`).join('')}
+    <div class="sub">【】や --xx-- で囲まれた部分などは自動で取り除いています。直してから押してもOK</div>`);
+  $('#sheetBox').onclick = (e) => {
+    const b = e.target.closest('[data-s]');
+    if (!b) return;
+    const q = $('#sq').value.trim();
+    if (q) open(SEARCH_SITES[+b.dataset.s][1](q));
+  };
+}
+
+function menuSheet() {
+  const info = data ? `<div class="sub">読み込み済み：いいね ${data.videos.length}件 ・ 作品 ${data.works.length}件${data.exportedAt ? `<br>PCで書き出した日時：${esc(new Date(data.exportedAt).toLocaleString('ja-JP'))}` : ''}</div>` : '';
+  sheet(`<h3>メニュー</h3>${info}
+    <button class="opt" data-m="load">📂 JSONを読み込む（今のデータと入れ替え）</button>
+    ${data ? '<button class="opt" data-m="shuffle">🔀 シャッフルし直す</button><button class="opt" data-m="clear" style="color:#ff6b6b">🗑 このiPhoneのデータを消す</button>' : ''}
+    <div class="sub">見るだけ版です。チェックやメモの変更はPCの拡張機能で行って、書き出し直してください。</div>`);
+  $('#sheetBox').onclick = async (e) => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    const m = b.dataset.m;
+    if (m === 'load') { closeSheet(); $('#file').click(); }
+    if (m === 'shuffle') { seed = String(Date.now()); S.sort = 'random'; saveUI(); closeSheet(); render(); }
+    if (m === 'clear' && confirm('このiPhoneに保存したデータを消しますか？')) { await DB.set('data', null); data = null; closeSheet(); render(); }
+  };
+}
+
+// ---------- 画像ビューアー（スワイプ対応） ----------
+const LB = { list: [], i: 0 };
+function openLb(list, postUrl) {
+  if (!list.length) return;
+  LB.list = list; LB.i = 0;
+  const a = $('#lbPost'); a.classList.toggle('hide', !postUrl); if (postUrl) a.href = postUrl;
+  $('#lb').classList.remove('hide');
+  showLb();
+}
+function showLb() {
+  $('#lbImg').src = LB.list[LB.i];
+  $('#lbCount').textContent = `${LB.i + 1} / ${LB.list.length}`;
+  $('#dots').innerHTML = LB.list.length > 1 && LB.list.length <= 20 ? LB.list.map((_, i) => `<i class="${i === LB.i ? 'on' : ''}"></i>`).join('') : '';
+}
+function stepLb(d) { if (LB.list.length < 2) return; LB.i = (LB.i + d + LB.list.length) % LB.list.length; showLb(); }
+const closeLb = () => { $('#lb').classList.add('hide'); $('#lbImg').removeAttribute('src'); };
+$('#lbClose').addEventListener('click', closeLb);
+let sx = null, sy = null;
+$('#lb').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$('#lb').addEventListener('touchend', (e) => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepLb(dx < 0 ? 1 : -1);
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeLb(); // 下にスワイプで閉じる
+});
+$('#lbImg').addEventListener('click', (e) => { const x = e.clientX / innerWidth; stepLb(x < 0.35 ? -1 : 1); });
+
+// ---------- 操作 ----------
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]');
+  if (b && b.dataset.a === 'load') { $('#file').click(); return; }
+  const tabB = e.target.closest('.tabs [data-tab]');
+  if (tabB) { S.tab = tabB.dataset.tab; saveUI(); render(); scrollTo(0, 0); return; }
+  const ch = e.target.closest('[data-type],[data-wkind]');
+  if (ch) { if (ch.dataset.type) S.type = ch.dataset.type; else S.wkind = ch.dataset.wkind; saveUI(); render(); return; }
+  if (!b || !data) return;
+  const a = b.dataset.a;
+  const item = b.closest('.item');
+  const card = b.closest('.card');
+  if (item) {
+    const v = byId[item.dataset.id];
+    if (!v) return;
+    if (a === 'open') open(v.url || (v.vid ? `https://www.youtube.com/watch?v=${v.vid}` : ''));
+    else if (a === 'imgs') openLb(v.images || [], v.url);
+    else if (a === 'work') { const w = byKey[v.work.key]; if (w) open(w.url); }
+  } else if (card) {
+    const w = byKey[card.dataset.key];
+    if (!w) return;
+    const pid = (w.posts || [])[0];
+    const pu = pid && byId[pid] ? byId[pid].url : (pid ? `https://www.youtube.com/post/${pid.replace(/^post:/, '')}` : '');
+    if (a === 'open') { if (w.kind === 'image') openLb(workImages(w), pu); else open(w.url); }
+    else if (a === 'imgs') openLb(workImages(w), pu);
+    else if (a === 'search') searchSheet(w);
+    else if (a === 'src') open(pu);
+  }
+});
+$('#chips').addEventListener('change', (e) => {
+  if (e.target.id === 'selStatus') S.status = e.target.value;
+  if (e.target.id === 'selSort') { S.sort = e.target.value; if (S.sort === 'random') seed = String(Date.now()); }
+  if (e.target.id === 'selFolder') S.folder = e.target.value;
+  saveUI(); render();
+});
+let qt;
+$('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { S.q = $('#q').value; render(); }, 200); });
+$('#btnMenu').addEventListener('click', menuSheet);
+
+$('#file').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const d = normalize(JSON.parse(await f.text()));
+    await DB.set('data', d);
+    data = d;
+    index();
+    if (S.folder !== 'all' && S.folder !== 'none' && !fname[S.folder]) S.folder = 'all';
+    render();
+    toast(`読み込みました（いいね ${d.videos.length}件・作品 ${d.works.length}件）`);
+  } catch (err) {
+    toast('読み込めませんでした：' + (err.message || 'JSONの形式が違います'));
+  }
+});
+
+// 画像が出ない時は別サイズで再挑戦
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || img.dataset.retry) return;
+  img.dataset.retry = '1';
+  const m = img.src.match(/\/vi\/([\w-]+)\//);
+  if (m) img.src = `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`;
+}, true);
+
+(async () => {
+  try { const d = await DB.get('data'); if (d) { data = d; index(); } } catch (e) {}
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
